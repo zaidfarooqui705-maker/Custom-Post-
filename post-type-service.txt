@@ -1,0 +1,50 @@
+function create_services() {
+register_post_type( 'Services',
+  // CPT Options
+    array(
+      'labels' => array(
+          'name' => __( 'Services' ),
+          'singular_name' => __( 'Service' )
+      ),
+      'public' => true,
+      'has_archive' => true,
+      'rewrite' => array('slug' => 'services'),
+      'can_export'          => true,
+      'supports'            => array( 'title','editor','thumbnail','excerpt'),
+      'publicly_queryable'  => true,
+      'menu_icon' => 'dashicons-admin-site-alt'
+     )
+  );
+}
+// Hooking up our function to theme setup
+add_action( 'init', 'create_services' );
+ 
+function get_services(){
+ 
+   $args = array(
+       "post_type" => "Services",
+       "posts_per_page" => -1,
+   );
+ 
+   $wp_query = new WP_Query($args);
+    if($wp_query->have_posts() ){
+       echo '<div id="slider_services" class="owl-carousel owl-theme">';
+        while($wp_query->have_posts()){
+           $wp_query->the_post(); ?>
+ 
+                <div class="servBox">
+<div class="serv-thumb">
+<img src="<?php echo get_the_post_thumbnail_url();?>">
+</div>
+<div class="serv-ctns">
+<h2 class="serv-title"><?php echo get_the_title(); ?></h2>
+<p class="serv_excerpt"><?php echo get_the_excerpt(); ?></p>
+<a href="<?php echo get_permalink(); ?>" > Read More</a>	
+</div>
+</div>
+<?php } ?>
+</div>
+<?php }
+    wp_reset_postdata();
+}
+add_shortcode("service-slider", "get_services");
